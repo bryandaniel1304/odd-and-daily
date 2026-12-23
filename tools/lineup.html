@@ -1,0 +1,15 @@
+<!doctype html><base href="/"><style>body{margin:0}@font-face{font-family:Caprasimo;src:url(/fonts/caprasimo.woff2)}@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans.woff2);font-weight:400 700}</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { PRODUCTS, byId } from '/js/catalog.js'; import { buildModel } from '/js/models.js'; import { merge, paintVariant, lin } from '/js/kit.js'; import { loadTextures, makeSet } from '/js/materials.js'; import { rect } from '/js/labels.js';
+const q = new URLSearchParams(location.search), ids = q.get('ids')?.split(',') || PRODUCTS.map((p) => p.id), cols = +(q.get('cols') || 8), S = +(q.get('s') || 220);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); const rows = Math.ceil(ids.length / cols); r.setSize(cols * S, rows * S); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.setScissorTest(true);
+await loadTextures();
+const es = new THREE.Scene(); es.background = new THREE.Color(.42, .38, .34); const add = (x, y, z, w, h, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(i, i * .9, i * .76), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); }; add(0, 5, 1, 4, 2, 14); add(-5, 3, 3, 1.5, 4, 8); add(5, 2, 2, 1, 5, 6); add(0, -4, 0, 9, 9, .25);
+const env = new THREE.PMREMGenerator(r).fromScene(es, .02).texture, set = makeSet(env, { baked: false });
+ids.forEach((id, i) => { const sc = new THREE.Scene(); sc.background = new THREE.Color('#cfc6ba'); const dl = new THREE.DirectionalLight('#fff0dc', 2); dl.position.set(-1, 2, 1.6); sc.add(dl);
+  const m = merge(buildModel(id), rect), c = byId[id].colors?.[+(q.get('v') || 0) % (byId[id].colors?.length || 1)]; if (c) paintVariant(m, lin(c[1])); const g = new THREE.Group(); for (const [f, { geo }] of Object.entries(m)) g.add(new THREE.Mesh(geo, set[f])); g.rotation.set(+(q.get('rx') || .28), +(q.get('ry') || -.5), 0); sc.add(g);
+  const b = new THREE.Box3().setFromObject(g), sp = b.getBoundingSphere(new THREE.Sphere()); g.position.sub(sp.center); const cam = new THREE.PerspectiveCamera(25, 1, .01, 20); cam.position.z = sp.radius * +(q.get('d') || 4.3);
+  const x = (i % cols) * S, y = (rows - 1 - ((i / cols) | 0)) * S; r.setViewport(x, y, S, S); r.setScissor(x, y, S, S); r.render(sc, cam); });
+document.title = 'done';
+</script>

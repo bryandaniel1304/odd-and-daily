@@ -1,0 +1,20 @@
+<!doctype html><base href="/"><style>@font-face{font-family:Caprasimo;src:url(/fonts/caprasimo.woff2)}@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans.woff2);font-weight:400 700}</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script><canvas id="c"></canvas>
+<script type="module">
+// Product pictures for the list and basket: same models, same room reflections, transparent ground.
+import * as THREE from 'three'; import { buildWorld, liveProduct } from '/js/world.js'; import { PRODUCTS } from '/js/catalog.js';
+const S = 320, SS = 3, r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false }); r.setSize(S, S, false); r.toneMapping = THREE.NoToneMapping;
+const w = await buildWorld(r, () => {}); w.captureLight();
+const rt = new THREE.WebGLRenderTarget(S * SS, S * SS, { type: THREE.HalfFloatType, samples: 4 }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, .1, 60);
+const key = new THREE.DirectionalLight('#fff1dc', 2.3), rim = new THREE.DirectionalLight('#ffd9b0', .9); key.position.set(-1.2, 2.2, 1.8); rim.position.set(2, 1, -1.5); sc.add(key, rim);
+const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { t: { value: rt.texture }, p: { value: 1 / (S * SS) } }, depthTest: false, blending: THREE.NoBlending, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy,0.,1.); }', fragmentShader: `varying vec2 u; uniform sampler2D t; uniform float p;
+ vec3 rrt(vec3 v){ return (v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081); }
+ vec3 aces(vec3 c){ const mat3 A = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777), B = mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602); return clamp(B*rrt(A*c),0.,1.); }
+ void main(){ vec4 s = vec4(0.); for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) { vec4 a = texture2D(t, u + vec2(x, y) * p); vec3 c = a.a > 0. ? a.rgb / max(a.a, .02) : vec3(0.); c *= 1.55; c = mix(vec3(dot(c, vec3(.2126,.7152,.0722))), c, .88); c = aces(c / .6); s += vec4(c * a.a, a.a); } s /= 9.; vec3 c = s.a > 0. ? s.rgb / s.a : vec3(0.); c = mix(c*12.92, 1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055, step(vec3(.0031308),c)); gl_FragColor = vec4(c, s.a); }` }));
+q.frustumCulled = false; const qs = new THREE.Scene(); qs.add(q);
+const turn = { sneakers: -1.05, camera: -.25, plates: -.3, board: -.35, turntable: -.35, headphones: -.55, jacket: -.12, tee: -.1, sweater: -.2, cushion: -.25, clock: -.25, tote: -.3, cap: -.75 }, tilt = { plates: .5, bowl: .35, sneakers: .3, turntable: .5, notebooks: .7, casserole: .3, camera: .15, clock: .05, throw: .8, jacket: .02, tee: .02, sweater: .85 };
+window.shoot = (pid, v) => { const o = liveProduct(pid, v, w.live), b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), g = new THREE.Group(); o.position.copy(c).negate(); g.add(o); g.rotation.set(tilt[pid] ?? .2, turn[pid] ?? -.45, 0); sc.add(g); g.updateMatrixWorld(true);
+  const f = new THREE.Box3(), p = new THREE.Vector3(); o.traverse((m) => { if (!m.geometry) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i += 3) f.expandByPoint(p.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld)); }); const z = f.getSize(new THREE.Vector3()), m = f.getCenter(new THREE.Vector3()), h = Math.max(z.x, z.y) / 2 * 1.04, d = h / Math.tan(cam.fov * Math.PI / 360) + z.z / 2; cam.position.set(m.x, m.y, m.z + d); cam.near = d * .2; cam.far = d * 3; cam.updateProjectionMatrix();
+  r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(); r.render(sc, cam); r.setRenderTarget(null); r.setClearColor(0, 0); r.clear(); r.render(qs, cam); sc.remove(g); o.userData.dispose(); return r.domElement.toDataURL('image/webp', .86); };
+window.jobs = PRODUCTS.flatMap((p) => (p.colors || [0]).map((_, v) => [p.id, v])); window.ready = 1;
+</script>

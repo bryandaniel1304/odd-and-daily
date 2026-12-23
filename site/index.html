@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Odd & Daily store</title>
+<meta name="claude:search" content="A 3D online shop you walk around in first person, like being inside a real store. Visitors enter through the shopfront at dusk, walk between kitchen, living, sound, wear and plants, pick products up and turn them, change colours, like them, drop them in a basket and pay at the till. Photoreal evening shopfront, oak shelves and terrazzo. Also has a searchable product list. A virtual store or 3D e-commerce demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="street loading">
+<div id="poster" aria-hidden="true"></div>
+<canvas id="c" tabindex="0" aria-label="The shop floor. Drag to look around, click to walk or pick something up. The same products are available from the All products button."></canvas>
+<div id="shade" aria-hidden="true"></div>
+
+<header id="bar">
+  <button id="home" type="button">Odd &amp; Daily</button>
+  <nav id="depts" aria-label="Departments"></nav>
+  <div id="tools">
+    <button type="button" data-open="list" id="b-list"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>All products</span></button>
+    <button type="button" data-open="liked" id="b-liked" aria-label="Liked"><svg viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9a4.6 4.6 0 0 1 8.5-2.500A4.6 4.6 0 0 1 20.5 9c0 6-8.5 11-8.5 11Z"/></svg><b id="n-liked" hidden>0</b></button>
+    <button type="button" data-open="basket" id="b-basket" aria-label="Basket"><svg viewBox="0 0 24 24"><path d="M3.5 10h17l-1.8 9.500H5.300L3.5 10ZM8 10l3-6M16 10l-3-6M9.5 13.500v3M14.5 13.500v3"/></svg><b id="n-basket" hidden>0</b></button>
+    <button type="button" id="b-sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500H4Z"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.500a7.8 7.8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+    <claude-share></claude-share>
+  </div>
+</header>
+
+<section id="door">
+  <h1>A general store you can walk around</h1>
+  <p>Pick things up, turn them over, try another colour, then take your basket to the till.</p>
+  <div><button id="enter" class="go" type="button" disabled><i></i><span>Unlocking the door</span></button><button class="plain" type="button" data-open="list">See it as a list</button></div>
+</section>
+
+<div id="tag" hidden><strong></strong><span></span></div>
+<div id="hint" hidden></div>
+<div id="plan" hidden></div>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
+
+<aside id="panel" role="dialog" aria-modal="false" aria-labelledby="p-title" hidden tabindex="-1"></aside>
+
+<section id="list" role="dialog" aria-modal="true" aria-labelledby="l-title" hidden tabindex="-1">
+  <div id="l-head">
+    <h2 id="l-title">Everything in the shop</h2>
+    <button class="x" type="button" data-close="list" aria-label="Close the list"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    <form id="l-form" role="search"><input id="q" type="search" placeholder="Search products" aria-label="Search products" autocomplete="off"><select id="sort" aria-label="Sort by"><option value="">Shop order</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="az">Name, A to Z</option></select></form>
+    <div id="l-depts" class="chips" role="group" aria-label="Filter by department"></div>
+  </div>
+  <div id="grid"></div>
+  <footer><p>This is a demo shop. The products and prices are samples, no payment is taken and nothing is shipped.</p></footer>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p id="nojs">This shop needs JavaScript to open its doors.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

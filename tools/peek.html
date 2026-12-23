@@ -1,0 +1,8 @@
+<!doctype html><base href="/"><style>body{margin:0}canvas{display:block;width:100vw;height:100vh}@font-face{font-family:Caprasimo;src:url(/fonts/caprasimo.woff2)}@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans.woff2);font-weight:400 700}</style>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from 'three'; import { View } from '/js/view.js'; import { buildWorld } from '/js/world.js';
+const v = new View(document.getElementById('c')); v.size(innerWidth, innerHeight, 1); let t = performance.now(); const w = await buildWorld(v.r, () => {}); console.log('build', Math.round(performance.now() - t)); t = performance.now(); w.captureLight(); console.log('capture', Math.round(performance.now() - t)); 
+const cam = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, .05, 90); cam.rotation.order = 'YXZ';
+window.look = (x, y, z, yaw, pitch, o = {}) => { cam.position.set(x, y, z); cam.rotation.set(pitch, yaw, 0); cam.fov = o.fov || 56; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); v.u.ex.value = o.ex || 1.5; w.setDoor(o.door || 0); v.render(w, cam); return v.r.info.render; }; window.ready = 1; window.W = w; window.VV = v;
+</script>
